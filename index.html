@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>위스키 카드뉴스 생성기 | Whisky Card Generator</title>
+  <meta name="description" content="위스키 무한리필바 인스타그램 카드뉴스 자동 생성 도구. 위스키 이름 입력 하나로 오늘의 위스키 카드뉴스 5장을 자동 생성합니다." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 헤더 -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-logo">
+        <span class="logo-icon">🥃</span>
+        <div>
+          <div class="logo-title">Whisky Card Generator</div>
+          <div class="logo-sub">위스키 카드뉴스 자동 생성기</div>
+        </div>
+      </div>
+      <button class="btn-settings" id="btnSettings" title="설정">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        API 설정
+      </button>
+    </div>
+  </header>
+
+  <!-- 설정 모달 -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>API 설정</h2>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="apiKeyInput">OpenAI API Key</label>
+          <input type="password" id="apiKeyInput" class="form-input" placeholder="sk-..." autocomplete="off" />
+          <p class="form-hint">API 키는 브라우저 로컬스토리지에만 저장되며 외부로 전송되지 않습니다.</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="barNameInput">바 이름</label>
+          <input type="text" id="barNameInput" class="form-input" placeholder="예: The Barrel House" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="barTaglineInput">바 슬로건 / 태그라인</label>
+          <input type="text" id="barTaglineInput" class="form-input" placeholder="예: 무한리필 위스키바" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="barHashtagInput">대표 해시태그</label>
+          <input type="text" id="barHashtagInput" class="form-input" placeholder="예: #위스키바 #무한리필 #오늘의위스키" />
+        </div>
+        <button class="btn-primary" id="saveSettings">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 레이아웃 -->
+  <main class="main">
+
+    <!-- 좌측: 입력 패널 -->
+    <aside class="panel-left">
+
+      <!-- 검색 섹션 -->
+      <section class="search-section">
+        <h2 class="section-title">오늘의 위스키</h2>
+        <p class="section-desc">위스키 이름을 입력하면 AI가 자동으로 정보를 조사합니다</p>
+        <div class="search-row">
+          <input type="text" id="whiskeyNameInput" class="search-input" placeholder="예: Glenfiddich 12, 야마자키 12년..." autocomplete="off" />
+          <button class="btn-generate" id="btnGenerate">
+            <span class="btn-text">생성하기</span>
+            <span class="btn-loading" style="display:none">
+              <span class="spinner"></span>
+              조사중...
+            </span>
+          </button>
+        </div>
+
+        <!-- 추천 위스키 샘플 -->
+        <div class="quick-tags">
+          <span class="quick-tag-label">추천 :</span>
+          <button class="quick-tag" data-name="Glenfiddich 12">Glenfiddich 12</button>
+          <button class="quick-tag" data-name="야마자키 12년">야마자키 12년</button>
+          <button class="quick-tag" data-name="Johnnie Walker Black Label">JW Black</button>
+          <button class="quick-tag" data-name="Macallan 12">Macallan 12</button>
+          <button class="quick-tag" data-name="Laphroaig 10">Laphroaig 10</button>
+        </div>
+      </section>
+
+      <!-- 에러 메시지 -->
+      <div class="alert alert-error" id="errorAlert" style="display:none"></div>
+      <div class="alert alert-info" id="infoAlert" style="display:none"></div>
+
+      <!-- 정보 편집 폼 -->
+      <section class="edit-section" id="editSection" style="display:none">
+        <div class="edit-section-header">
+          <h3 class="edit-title">정보 확인 및 수정</h3>
+          <span class="edit-badge">AI 생성</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fldName">술 이름</label>
+          <input type="text" id="fldName" class="form-input" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fldCountry">국가 / 지역</label>
+            <input type="text" id="fldCountry" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fldType">종류</label>
+            <input type="text" id="fldType" class="form-input" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fldAbv">도수</label>
+          <input type="text" id="fldAbv" class="form-input" placeholder="예: 40%" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fldOrigin">유래</label>
+          <textarea id="fldOrigin" class="form-input form-textarea" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fldFlavor">맛과 향</label>
+          <textarea id="fldFlavor" class="form-input form-textarea" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fldFeature">특징</label>
+          <textarea id="fldFeature" class="form-input form-textarea" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fldServe">바에서 즐기는 방법</label>
+          <textarea id="fldServe" class="form-input form-textarea" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fldEmoji">대표 이모지 (선택)</label>
+          <input type="text" id="fldEmoji" class="form-input" placeholder="예: 🥃🌿🍎" maxlength="10" />
+        </div>
+
+        <button class="btn-secondary" id="btnRefresh">
+          🔄 AI로 다시 생성
+        </button>
+      </section>
+
+    </aside>
+
+    <!-- 우측: 미리보기 패널 -->
+    <section class="panel-right">
+      <div class="preview-header">
+        <h2 class="section-title">카드뉴스 미리보기</h2>
+        <div class="preview-actions" id="previewActions" style="display:none">
+          <button class="btn-download-all" id="btnDownloadAll">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            전체 ZIP 다운로드
+          </button>
+        </div>
+      </div>
+
+      <!-- 빈 상태 -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🥃</div>
+        <div class="empty-title">위스키를 검색해보세요</div>
+        <div class="empty-desc">좌측에서 위스키 이름을 입력하면<br/>5장의 카드뉴스가 자동으로 생성됩니다</div>
+      </div>
+
+      <!-- 카드 슬라이드 네비게이션 -->
+      <div class="slide-nav" id="slideNav" style="display:none">
+        <button class="slide-tab active" data-slide="0" id="tab0">① 커버</button>
+        <button class="slide-tab" data-slide="1" id="tab1">② 기본정보</button>
+        <button class="slide-tab" data-slide="2" id="tab2">③ 맛과향</button>
+        <button class="slide-tab" data-slide="3" id="tab3">④ 즐기는법</button>
+        <button class="slide-tab" data-slide="4" id="tab4">⑤ 아웃트로</button>
+      </div>
+
+      <!-- 카드 미리보기 영역 -->
+      <div class="card-preview-wrapper" id="cardPreviewWrapper" style="display:none">
+        <div class="card-preview-frame">
+          <div class="cards-container" id="cardsContainer">
+            <!-- 카드들은 JS로 동적 생성 -->
+          </div>
+        </div>
+
+        <!-- 슬라이드 이전/다음 -->
+        <div class="slide-controls">
+          <button class="slide-arrow" id="prevSlide">←</button>
+          <span class="slide-indicator" id="slideIndicator">1 / 5</span>
+          <button class="slide-arrow" id="nextSlide">→</button>
+        </div>
+
+        <!-- 개별 다운로드 -->
+        <div class="card-download-row">
+          <button class="btn-download-single" id="btnDownloadSingle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            이 카드 PNG 저장
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 카드뉴스 렌더링용 (화면 밖에 위치, html2canvas 캡처용) -->
+  <div id="offscreenRender" style="position:fixed; left:-9999px; top:0; z-index:-1;"></div>
+
+  <link rel="stylesheet" href="card-styles.css" />
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

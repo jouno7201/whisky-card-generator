@@ -1,0 +1,644 @@
+/* ===================================
+   카드뉴스 전용 스타일
+   인스타그램 1080×1080 기준 (렌더링용)
+   미리보기는 부모에 맞게 scale
+   =================================== */
+
+/* === 카드 공통 === */
+.card-news {
+  width: 1080px;
+  height: 1080px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  overflow: hidden;
+  font-family: 'Noto Sans KR', 'Noto Serif KR', sans-serif;
+  flex-shrink: 0;
+}
+
+.card-news.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 미리보기 컨테이너에서 스케일 다운 — JS의 applyPreviewScale()이 처리 */
+.card-preview-frame .cards-container {
+  position: relative;
+  overflow: visible;
+}
+
+/* === 카드 배경 공통 스타일 === */
+.card-bg-dark {
+  background: radial-gradient(ellipse at 30% 20%, #1e1508 0%, #0a0703 60%, #050302 100%);
+}
+
+.card-bg-amber {
+  background: radial-gradient(ellipse at 70% 80%, #1c1005 0%, #0e0a04 50%, #080602 100%);
+}
+
+.card-bg-rich {
+  background: radial-gradient(ellipse at 50% 0%, #231a08 0%, #0e0a04 55%, #050302 100%);
+}
+
+/* === 공통 장식 요소 === */
+.card-deco-circle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.card-noise-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.3;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.card-border-frame {
+  position: absolute;
+  inset: 32px;
+  border: 1px solid rgba(212, 168, 73, 0.18);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.card-border-inner {
+  position: absolute;
+  inset: 40px;
+  border: 1px solid rgba(212, 168, 73, 0.08);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.gold-line {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #d4a849, transparent);
+}
+
+.gold-line-v {
+  width: 2px;
+  background: linear-gradient(180deg, transparent, #d4a849 40%, #d4a849 60%, transparent);
+}
+
+/* ============================================
+   슬라이드 1 — 커버
+   ============================================ */
+.card-cover {
+  background: radial-gradient(ellipse at 40% 30%, #231a08 0%, #100c04 50%, #060402 100%);
+}
+
+.card-cover .cover-glow-top {
+  position: absolute;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 700px;
+  height: 600px;
+  background: radial-gradient(ellipse, rgba(212, 168, 73, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.card-cover .cover-glow-bottom {
+  position: absolute;
+  bottom: -100px;
+  right: -100px;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(ellipse, rgba(180, 110, 20, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.card-cover .series-badge {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.card-cover .series-line {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 168, 73, 0.6));
+}
+
+.card-cover .series-line.right {
+  background: linear-gradient(90deg, rgba(212, 168, 73, 0.6), transparent);
+}
+
+.card-cover .series-text {
+  font-size: 22px;
+  font-weight: 300;
+  color: rgba(212, 168, 73, 0.85);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.card-cover .whiskey-emoji {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -58%);
+  font-size: 180px;
+  filter: drop-shadow(0 20px 60px rgba(212, 168, 73, 0.25));
+  line-height: 1;
+}
+
+.card-cover .cover-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0 80px 100px;
+  text-align: center;
+}
+
+.card-cover .whiskey-name-en {
+  font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+  font-size: 72px;
+  font-weight: 700;
+  color: #f0e4c8;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+}
+
+.card-cover .whiskey-name-ko {
+  font-size: 26px;
+  font-weight: 300;
+  color: rgba(212, 168, 73, 0.75);
+  margin-top: 8px;
+  letter-spacing: 0.15em;
+}
+
+.card-cover .divider-gold {
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #d4a849, transparent);
+  margin: 24px auto;
+}
+
+.card-cover .cover-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-size: 19px;
+  font-weight: 300;
+  color: rgba(240, 228, 200, 0.6);
+}
+
+.card-cover .cover-meta-sep {
+  color: rgba(212, 168, 73, 0.4);
+  font-size: 16px;
+}
+
+.card-cover .bar-brand {
+  position: absolute;
+  bottom: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(212, 168, 73, 0.5);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ============================================
+   슬라이드 2 — 기본 정보
+   ============================================ */
+.card-info {
+  background: radial-gradient(ellipse at 80% 10%, #1e1608 0%, #0d0a04 55%, #060402 100%);
+}
+
+.card-info .slide-header {
+  position: absolute;
+  top: 72px;
+  left: 80px;
+  right: 80px;
+}
+
+.card-info .slide-num {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(212, 168, 73, 0.5);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.card-info .slide-category {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  font-weight: 700;
+  color: rgba(240, 228, 200, 0.95);
+  line-height: 1.1;
+}
+
+.card-info .slide-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  font-style: italic;
+  color: rgba(212, 168, 73, 0.85);
+  margin-top: 6px;
+}
+
+.card-info .info-grid {
+  position: absolute;
+  top: 280px;
+  left: 80px;
+  right: 80px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px 40px;
+}
+
+.card-info .info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 28px;
+  background: rgba(212, 168, 73, 0.04);
+  border: 1px solid rgba(212, 168, 73, 0.12);
+  border-radius: 12px;
+}
+
+.card-info .info-item-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.card-info .info-item-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(212, 168, 73, 0.6);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.card-info .info-item-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: rgba(240, 228, 200, 0.95);
+  line-height: 1.2;
+}
+
+.card-info .info-item-sub {
+  font-size: 16px;
+  color: rgba(212, 168, 73, 0.7);
+  font-weight: 300;
+  margin-top: 2px;
+}
+
+.card-info .origin-section {
+  position: absolute;
+  bottom: 80px;
+  left: 80px;
+  right: 80px;
+}
+
+.card-info .origin-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(212, 168, 73, 0.55);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.card-info .origin-text {
+  font-size: 19px;
+  font-weight: 300;
+  color: rgba(240, 228, 200, 0.75);
+  line-height: 1.75;
+}
+
+/* ============================================
+   슬라이드 3 — 맛과 향 & 특징
+   ============================================ */
+.card-flavor {
+  background: radial-gradient(ellipse at 20% 80%, #1a1305 0%, #0d0a04 55%, #060402 100%);
+}
+
+.card-flavor .slide-header {
+  position: absolute;
+  top: 72px;
+  left: 80px;
+  right: 80px;
+}
+
+.card-flavor .slide-num {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(212, 168, 73, 0.5);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.card-flavor .slide-category {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  font-weight: 700;
+  color: rgba(240, 228, 200, 0.95);
+}
+
+.card-flavor .slide-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  font-style: italic;
+  color: rgba(212, 168, 73, 0.85);
+  margin-top: 6px;
+}
+
+.card-flavor .flavor-content {
+  position: absolute;
+  top: 270px;
+  left: 80px;
+  right: 80px;
+}
+
+.card-flavor .flavor-block {
+  margin-bottom: 36px;
+}
+
+.card-flavor .flavor-block-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.card-flavor .flavor-icon {
+  font-size: 26px;
+}
+
+.card-flavor .flavor-block-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(212, 168, 73, 0.7);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.card-flavor .flavor-block-text {
+  font-size: 22px;
+  font-weight: 300;
+  color: rgba(240, 228, 200, 0.88);
+  line-height: 1.7;
+  padding-left: 38px;
+}
+
+.card-flavor .flavor-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(212, 168, 73, 0.25) 0%, transparent 80%);
+  margin-bottom: 36px;
+}
+
+.card-flavor .feature-block {
+  background: rgba(212, 168, 73, 0.05);
+  border: 1px solid rgba(212, 168, 73, 0.15);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.card-flavor .feature-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(212, 168, 73, 0.6);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.card-flavor .feature-text {
+  font-size: 21px;
+  font-weight: 400;
+  color: rgba(240, 228, 200, 0.88);
+  line-height: 1.75;
+}
+
+/* ============================================
+   슬라이드 4 — 바에서 즐기는 방법
+   ============================================ */
+.card-serve {
+  background: radial-gradient(ellipse at 70% 30%, #1a1204 0%, #0d0903 55%, #050301 100%);
+}
+
+.card-serve .slide-header {
+  position: absolute;
+  top: 72px;
+  left: 80px;
+  right: 80px;
+}
+
+.card-serve .slide-num {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(212, 168, 73, 0.5);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.card-serve .slide-category {
+  font-family: 'Playfair Display', serif;
+  font-size: 44px;
+  font-weight: 700;
+  color: rgba(240, 228, 200, 0.95);
+  line-height: 1.15;
+}
+
+.card-serve .slide-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-style: italic;
+  color: rgba(212, 168, 73, 0.85);
+  margin-top: 6px;
+}
+
+.card-serve .serve-content {
+  position: absolute;
+  top: 260px;
+  left: 80px;
+  right: 80px;
+}
+
+.card-serve .serve-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.card-serve .serve-method {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 28px;
+  background: rgba(212, 168, 73, 0.04);
+  border-left: 3px solid rgba(212, 168, 73, 0.35);
+  border-radius: 0 12px 12px 0;
+}
+
+.card-serve .serve-method-icon {
+  font-size: 36px;
+  line-height: 1;
+  flex-shrink: 0;
+  width: 50px;
+  text-align: center;
+}
+
+.card-serve .serve-method-content {}
+
+.card-serve .serve-method-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(212, 168, 73, 0.9);
+  margin-bottom: 6px;
+}
+
+.card-serve .serve-method-desc {
+  font-size: 19px;
+  font-weight: 300;
+  color: rgba(240, 228, 200, 0.78);
+  line-height: 1.65;
+}
+
+/* ============================================
+   슬라이드 5 — 아웃트로
+   ============================================ */
+.card-outro {
+  background: radial-gradient(ellipse at 50% 50%, #1e1608 0%, #0d0a04 50%, #060402 100%);
+}
+
+.card-outro .outro-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(ellipse, rgba(212, 168, 73, 0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.card-outro .outro-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px;
+}
+
+.card-outro .outro-whiskey-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 52px;
+  font-style: italic;
+  color: rgba(212, 168, 73, 0.75);
+  margin-bottom: 8px;
+}
+
+.card-outro .outro-main {
+  font-family: 'Playfair Display', serif;
+  font-size: 80px;
+  font-weight: 700;
+  color: rgba(240, 228, 200, 0.95);
+  line-height: 1.1;
+  margin-bottom: 16px;
+  letter-spacing: -0.01em;
+}
+
+.card-outro .outro-sub {
+  font-size: 24px;
+  font-weight: 300;
+  color: rgba(212, 168, 73, 0.65);
+  letter-spacing: 0.1em;
+  margin-bottom: 48px;
+}
+
+.card-outro .outro-divider {
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #d4a849, transparent);
+  margin: 0 auto 48px;
+}
+
+.card-outro .outro-bar-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+  font-weight: 700;
+  color: rgba(240, 228, 200, 0.9);
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  max-width: 900px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-outro .outro-bar-tagline {
+  font-size: 20px;
+  font-weight: 300;
+  color: rgba(212, 168, 73, 0.6);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 48px;
+}
+
+.card-outro .outro-hashtags {
+  font-size: 17px;
+  color: rgba(212, 168, 73, 0.45);
+  line-height: 1.8;
+  letter-spacing: 0.03em;
+}
+
+.card-outro .outro-cta {
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(212, 168, 73, 0.12);
+  border: 1px solid rgba(212, 168, 73, 0.3);
+  border-radius: 100px;
+  padding: 12px 32px;
+  white-space: nowrap;
+}
+
+.card-outro .outro-cta-text {
+  font-size: 18px;
+  font-weight: 500;
+  color: rgba(212, 168, 73, 0.85);
+  letter-spacing: 0.08em;
+}
+
+/* ============================================
+   오프스크린 렌더링 (1080px 원본 크기)
+   ============================================ */
+#offscreenRender .card-news {
+  position: relative;
+  width: 1080px;
+  height: 1080px;
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* 카드 내용 overflow 처리 */
+.card-news * {
+  box-sizing: border-box;
+}
