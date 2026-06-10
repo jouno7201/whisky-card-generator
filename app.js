@@ -9,6 +9,7 @@ let currentData = null;
 let barSettings = {
   name: 'THE WHISKY BAR',
   tagline: '무한리필 위스키바',
+  seriesTitle: '삼미미의 데일리 위스키',
   hashtags: '#위스키바 #무한리필 #오늘의위스키 #whiskybar',
 };
 
@@ -24,6 +25,7 @@ const els = {
   apiKeyInput:       () => document.getElementById('apiKeyInput'),
   barNameInput:      () => document.getElementById('barNameInput'),
   barTaglineInput:   () => document.getElementById('barTaglineInput'),
+  barSeriesTitleInput: () => document.getElementById('barSeriesTitleInput'),
   barHashtagInput:   () => document.getElementById('barHashtagInput'),
   errorAlert:        () => document.getElementById('errorAlert'),
   infoAlert:         () => document.getElementById('infoAlert'),
@@ -49,6 +51,13 @@ const els = {
   fldFeature: () => document.getElementById('fldFeature'),
   fldServe:   () => document.getElementById('fldServe'),
   fldEmoji:   () => document.getElementById('fldEmoji'),
+  fldImageFile: () => document.getElementById('fldImageFile'),
+  fldImageUrl: () => document.getElementById('fldImageUrl'),
+  fileDropZone: () => document.getElementById('fileDropZone'),
+  btnAiGenerate: () => document.getElementById('btnAiGenerate'),
+  imagePreviewArea: () => document.getElementById('imagePreviewArea'),
+  imagePreviewImg: () => document.getElementById('imagePreviewImg'),
+  btnClearImage: () => document.getElementById('btnClearImage'),
 };
 
 /* ───────── 초기화 ───────── */
@@ -106,9 +115,174 @@ function bindEvents() {
     document.getElementById(id)?.addEventListener('input', debounce(updateCardFromForm, 300));
   });
 
+  // 이미지 모드 선택기 이벤트 바인딩
+  document.querySelectorAll('.image-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchImageMode(btn.dataset.mode));
+  });
+
+  // 드래그 앤 드롭 업로드 이벤트
+  const dropZone = els.fileDropZone();
+  dropZone.addEventListener('click', () => els.fldImageFile().click());
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('dragover');
+  });
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+      handleImageFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  els.fldImageFile().addEventListener('change', e => {
+    if (e.target.files.length) {
+      handleImageFile(e.target.files[0]);
+    }
+  });
+
+  // AI 생성 버튼
+  els.btnAiGenerate().addEventListener('click', handleAiImageGenerate);
+
+  // URL 입력 디바운스
+  els.fldImageUrl().addEventListener('input', debounce(() => {
+    const url = els.fldImageUrl().value.trim();
+    updateImageUrlState(url);
+  }, 300));
+
+  // 이미지 삭제 버튼
+  els.btnClearImage().addEventListener('click', clearImageState);
+
   // 다운로드
   els.btnDownloadSingle().addEventListener('click', () => downloadCard(currentSlide));
   els.btnDownloadAll().addEventListener('click', downloadAllCards);
+}
+
+/* ───────── 이미지 처리 헬퍼 함수 ───────── */
+function switchImageMode(mode, triggerUpdate = true) {
+  document.querySelectorAll('.image-mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+
+  document.getElementById('panelUpload').style.display = mode === 'upload' ? 'block' : 'none';
+  document.getElementById('panelAi').style.display = mode === 'ai' ? 'block' : 'none';
+  document.getElementById('panelUrl').style.display = mode === 'url' ? 'block' : 'none';
+
+  if (currentData) {
+    currentData.imageMode = mode;
+    
+    // 미리보기 이미지 싱크 맞추기
+    if (mode === 'emoji') {
+      els.imagePreviewArea().style.display = 'none';
+    } else if (currentData.imageUrl) {
+      els.imagePreviewImg().src = currentData.imageUrl;
+      els.imagePreviewArea().style.display = 'flex';
+      if (mode === 'url') {
+        els.fldImageUrl().value = currentData.imageUrl;
+      }
+    } else {
+      els.imagePreviewArea().style.display = 'none';
+    }
+
+    if (triggerUpdate) {
+      updateCardFromForm();
+    }
+  }
+}
+
+function handleImageFile(file) {
+  if (!file) return;
+  
+  if (!file.type.startsWith('image/')) {
+    showError('이미지 파일만 업로드할 수 있습니다.');
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    showError('10MB 이하의 이미지 파일만 업로드할 수 있습니다.');
+    return;
+  }
+
+  hideError();
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    if (currentData) {
+      currentData.imageUrl = dataUrl;
+      els.imagePreviewImg().src = dataUrl;
+      els.imagePreviewArea().style.display = 'flex';
+      updateCardFromForm();
+    }
+  };
+  reader.onerror = () => {
+    showError('파일을 읽는 도중 오류가 발생했습니다.');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function handleAiImageGenerate() {
+  if (!currentData) return;
+  const name = els.fldName().value.trim() || currentData.nameEn || currentData.name || '';
+  if (!name) {
+    showError('위스키 이름이 명확하지 않습니다. 이름을 먼저 입력해주세요.');
+    return;
+  }
+
+  const apiKey = localStorage.getItem('wck_api_key');
+  if (!apiKey) {
+    showError('API 키가 설정되어 있지 않습니다. 우측 상단의 "API 설정"에서 키를 입력해주세요.');
+    return;
+  }
+
+  setAiLoading(true);
+  hideError();
+
+  try {
+    const base64Image = await API.generateWhiskeyImage(name, apiKey);
+    currentData.imageUrl = base64Image;
+    els.imagePreviewImg().src = base64Image;
+    els.imagePreviewArea().style.display = 'flex';
+    updateCardFromForm();
+  } catch (err) {
+    showError(err.message || 'AI 이미지 생성에 실패했습니다.');
+  } finally {
+    setAiLoading(false);
+  }
+}
+
+function setAiLoading(on) {
+  const btn = els.btnAiGenerate();
+  btn.disabled = on;
+  btn.querySelector('.ai-btn-text').style.display = on ? 'none' : 'block';
+  btn.querySelector('.ai-btn-loading').style.display = on ? 'inline-flex' : 'none';
+}
+
+function updateImageUrlState(url) {
+  if (currentData) {
+    currentData.imageUrl = url;
+    if (url) {
+      els.imagePreviewImg().src = url;
+      els.imagePreviewArea().style.display = 'flex';
+    } else {
+      els.imagePreviewImg().src = '';
+      els.imagePreviewArea().style.display = 'none';
+    }
+    updateCardFromForm();
+  }
+}
+
+function clearImageState() {
+  if (currentData) {
+    currentData.imageUrl = '';
+    els.imagePreviewImg().src = '';
+    els.imagePreviewArea().style.display = 'none';
+    els.fldImageUrl().value = '';
+    els.fldImageFile().value = '';
+    updateCardFromForm();
+  }
 }
 
 /* ───────── 위스키 정보 생성 ───────── */
@@ -135,6 +309,9 @@ async function handleGenerate() {
       showInfo('⚠️ API 키가 없어 데모 데이터를 표시합니다. 우측 상단 "API 설정"에서 OpenAI API 키를 입력하면 실제 위스키 정보가 자동으로 생성됩니다.');
     }
 
+    data.imageMode = 'emoji';
+    data.imageUrl = '';
+
     currentData = data;
     populateForm(data);
     showEditSection();
@@ -159,6 +336,23 @@ function populateForm(data) {
   els.fldFeature().value = data.feature || '';
   els.fldServe().value   = data.serve || '';
   els.fldEmoji().value   = data.emoji || '🥃';
+
+  // 이미지 상태 동기화
+  const mode = data.imageMode || 'emoji';
+  switchImageMode(mode, false); // false = 카드 실시간 업데이트 방지 (이후에 renderCards가 직접 그림)
+
+  if (data.imageUrl) {
+    els.imagePreviewImg().src = data.imageUrl;
+    els.imagePreviewArea().style.display = 'flex';
+    if (mode === 'url') {
+      els.fldImageUrl().value = data.imageUrl;
+    }
+  } else {
+    els.imagePreviewImg().src = '';
+    els.imagePreviewArea().style.display = 'none';
+    els.fldImageUrl().value = '';
+    els.fldImageFile().value = '';
+  }
 }
 
 /* ───────── 폼에서 currentData 업데이트 ───────── */
@@ -243,15 +437,29 @@ function buildCardCover(d) {
       <div class="cover-glow-bottom"></div>
       <div class="card-border-frame"></div>
 
+      <!-- 상단 브랜드 로고 -->
+      <div class="cover-header-logo">
+        <img src="logo.png" class="cover-header-logo-img" alt="Logo" onerror="this.style.display='none';" />
+      </div>
+
       <!-- 시리즈 배지 -->
       <div class="series-badge">
         <div class="series-line"></div>
-        <span class="series-text">오늘의 위스키</span>
+        <span class="series-text">${escHtml(barSettings.seriesTitle || '오늘의 위스키')}</span>
         <div class="series-line right"></div>
       </div>
 
+      <!-- 이미지 뒤에 백라이트 네온 효과 (이미지 모드일 때만 렌더링) -->
+      ${d.imageUrl && d.imageMode !== 'emoji' ? `<div class="cover-image-glow"></div>` : ''}
+
       <!-- 중앙 이모지/이미지 -->
-      <div class="whiskey-emoji">${emojiMain}</div>
+      ${d.imageUrl && d.imageMode !== 'emoji' ? `
+        <div class="whiskey-image-container ${d.imageMode === 'ai' || d.imageMode === 'url' ? 'has-frame' : ''}">
+          <img src="${d.imageUrl}" class="whiskey-image" alt="${escHtml(nameEn)}" />
+        </div>
+      ` : `
+        <div class="whiskey-emoji">${emojiMain}</div>
+      `}
 
       <!-- 하단 콘텐츠 -->
       <div class="cover-content">
@@ -266,7 +474,10 @@ function buildCardCover(d) {
       </div>
 
       <!-- 바 브랜드 -->
-      <div class="bar-brand">${escHtml(barSettings.name)}</div>
+      <div class="bar-brand">
+        <img src="logo.png" class="cover-logo" alt="Logo" onerror="this.style.display='none';" />
+        <span>${escHtml(barSettings.name)}</span>
+      </div>
     </div>
   `;
 }
@@ -297,12 +508,12 @@ function buildCardInfo(d) {
         <div class="info-item">
           <div class="info-item-icon">🏷️</div>
           <div class="info-item-label">종류</div>
-          <div class="info-item-value" style="font-size:22px">${escHtml(d.type || '')}</div>
+          <div class="info-item-value value-type">${escHtml(d.type || '')}</div>
         </div>
         <div class="info-item" style="grid-column: span 2;">
           <div class="info-item-icon">🔥</div>
           <div class="info-item-label">알코올 도수</div>
-          <div class="info-item-value" style="font-size:40px">${escHtml(d.abv || '')}</div>
+          <div class="info-item-value value-abv">${escHtml(d.abv || '')}</div>
         </div>
       </div>
 
@@ -396,6 +607,9 @@ function buildCardOutro(d) {
       <div class="outro-glow"></div>
 
       <div class="outro-content">
+        <div class="outro-logo-container">
+          <img src="logo.png" class="outro-logo" alt="Logo" onerror="this.style.display='none';" />
+        </div>
         <div class="outro-whiskey-name">${escHtml(nameEn)}</div>
         <div class="outro-main">오늘의<br/>위스키</div>
         <div class="outro-sub">Today's Whisky</div>
@@ -537,7 +751,6 @@ function getCardFileName(i) {
   return `${safeName}_${labels[i]}.png`;
 }
 
-/* ───────── 설정 ───────── */
 function loadSettings() {
   const saved = localStorage.getItem('wck_bar_settings');
   if (saved) {
@@ -546,9 +759,10 @@ function loadSettings() {
   }
   const apiKey = localStorage.getItem('wck_api_key');
   if (apiKey) els.apiKeyInput().value = apiKey;
-  els.barNameInput().value     = barSettings.name;
-  els.barTaglineInput().value  = barSettings.tagline;
-  els.barHashtagInput().value  = barSettings.hashtags;
+  els.barNameInput().value        = barSettings.name;
+  els.barTaglineInput().value     = barSettings.tagline;
+  els.barSeriesTitleInput().value = barSettings.seriesTitle || '삼미미의 데일리 위스키';
+  els.barHashtagInput().value     = barSettings.hashtags;
 }
 
 function saveSettings() {
@@ -557,9 +771,10 @@ function saveSettings() {
   else localStorage.removeItem('wck_api_key');
 
   barSettings = {
-    name:     els.barNameInput().value.trim()     || 'THE WHISKY BAR',
-    tagline:  els.barTaglineInput().value.trim()  || '무한리필 위스키바',
-    hashtags: els.barHashtagInput().value.trim()  || '#위스키바 #무한리필 #오늘의위스키',
+    name:        els.barNameInput().value.trim()        || 'THE WHISKY BAR',
+    tagline:     els.barTaglineInput().value.trim()     || '무한리필 위스키바',
+    seriesTitle: els.barSeriesTitleInput().value.trim() || '삼미미의 데일리 위스키',
+    hashtags:    els.barHashtagInput().value.trim()     || '#위스키바 #무한리필 #오늘의위스키',
   };
   localStorage.setItem('wck_bar_settings', JSON.stringify(barSettings));
 

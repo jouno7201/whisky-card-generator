@@ -113,9 +113,26 @@
   pointer-events: none;
 }
 
+.card-cover .cover-header-logo {
+  position: absolute;
+  top: 55px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card-cover .cover-header-logo-img {
+  height: 70px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(212, 168, 73, 0.12));
+}
+
 .card-cover .series-badge {
   position: absolute;
-  top: 80px;
+  top: 155px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -212,6 +229,17 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.card-cover .cover-logo {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
 }
 
 /* ============================================
@@ -279,7 +307,7 @@
 }
 
 .card-info .info-item-label {
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 500;
   color: rgba(212, 168, 73, 0.6);
   letter-spacing: 0.2em;
@@ -287,14 +315,22 @@
 }
 
 .card-info .info-item-value {
-  font-size: 28px;
+  font-size: 34px;
   font-weight: 700;
   color: rgba(240, 228, 200, 0.95);
   line-height: 1.2;
 }
 
+.card-info .info-item-value.value-type {
+  font-size: 34px;
+}
+
+.card-info .info-item-value.value-abv {
+  font-size: 58px;
+}
+
 .card-info .info-item-sub {
-  font-size: 16px;
+  font-size: 20px;
   color: rgba(212, 168, 73, 0.7);
   font-weight: 300;
   margin-top: 2px;
@@ -308,7 +344,7 @@
 }
 
 .card-info .origin-label {
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 700;
   color: rgba(212, 168, 73, 0.55);
   letter-spacing: 0.25em;
@@ -317,7 +353,7 @@
 }
 
 .card-info .origin-text {
-  font-size: 19px;
+  font-size: 29px;
   font-weight: 300;
   color: rgba(240, 228, 200, 0.75);
   line-height: 1.75;
@@ -384,7 +420,7 @@
 }
 
 .card-flavor .flavor-block-title {
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 700;
   color: rgba(212, 168, 73, 0.7);
   letter-spacing: 0.2em;
@@ -392,7 +428,7 @@
 }
 
 .card-flavor .flavor-block-text {
-  font-size: 22px;
+  font-size: 31px;
   font-weight: 300;
   color: rgba(240, 228, 200, 0.88);
   line-height: 1.7;
@@ -413,7 +449,7 @@
 }
 
 .card-flavor .feature-label {
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 700;
   color: rgba(212, 168, 73, 0.6);
   letter-spacing: 0.25em;
@@ -422,7 +458,7 @@
 }
 
 .card-flavor .feature-text {
-  font-size: 21px;
+  font-size: 30px;
   font-weight: 400;
   color: rgba(240, 228, 200, 0.88);
   line-height: 1.75;
@@ -453,7 +489,7 @@
 
 .card-serve .slide-category {
   font-family: 'Playfair Display', serif;
-  font-size: 44px;
+  font-size: 48px;
   font-weight: 700;
   color: rgba(240, 228, 200, 0.95);
   line-height: 1.15;
@@ -491,7 +527,7 @@
 }
 
 .card-serve .serve-method-icon {
-  font-size: 36px;
+  font-size: 42px;
   line-height: 1;
   flex-shrink: 0;
   width: 50px;
@@ -501,14 +537,14 @@
 .card-serve .serve-method-content {}
 
 .card-serve .serve-method-title {
-  font-size: 20px;
+  font-size: 28px;
   font-weight: 700;
   color: rgba(212, 168, 73, 0.9);
   margin-bottom: 6px;
 }
 
 .card-serve .serve-method-desc {
-  font-size: 19px;
+  font-size: 26px;
   font-weight: 300;
   color: rgba(240, 228, 200, 0.78);
   line-height: 1.65;
@@ -541,6 +577,20 @@
   justify-content: center;
   text-align: center;
   padding: 80px;
+}
+
+.card-outro .outro-logo-container {
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card-outro .outro-logo {
+  max-width: 220px;
+  max-height: 120px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 10px rgba(212, 168, 73, 0.25));
 }
 
 .card-outro .outro-whiskey-name {
@@ -641,4 +691,53 @@
 /* 카드 내용 overflow 처리 */
 .card-news * {
   box-sizing: border-box;
+}
+
+/* === 커버 카드 이미지 렌더링 스타일 === */
+.card-cover .whiskey-image-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -58%);
+  width: 440px;
+  height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+/* 이미지 뒤에 앰버/골드 네온 백라이트 효과 */
+.card-cover .cover-image-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(212, 168, 73, 0.25) 0%, rgba(180, 110, 20, 0.08) 50%, transparent 70%);
+  filter: blur(20px);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.card-cover .whiskey-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 50px rgba(0, 0, 0, 0.6)) drop-shadow(0 4px 15px rgba(212, 168, 73, 0.15));
+}
+
+/* DALL-E와 같은 일반 스퀘어(사각형) 이미지에 액자 프레임 적용 */
+.card-cover .whiskey-image-container.has-frame {
+  background: rgba(10, 8, 4, 0.6);
+  border: 1px solid rgba(212, 168, 73, 0.35);
+  padding: 16px;
+  border-radius: 20px;
+  box-shadow: 0 35px 80px rgba(0, 0, 0, 0.9), inset 0 0 20px rgba(212, 168, 73, 0.08);
+}
+
+.card-cover .whiskey-image-container.has-frame .whiskey-image {
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 }

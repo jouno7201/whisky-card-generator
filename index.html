@@ -18,7 +18,8 @@
   <header class="header">
     <div class="header-inner">
       <div class="header-logo">
-        <span class="logo-icon">🥃</span>
+        <img src="logo.png" class="logo-img" alt="Logo" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline';" />
+        <span class="logo-icon" id="logoFallback" style="display:none">🥃</span>
         <div>
           <div class="logo-title">Whisky Card Generator</div>
           <div class="logo-sub">위스키 카드뉴스 자동 생성기</div>
@@ -53,6 +54,10 @@
         <div class="form-group">
           <label class="form-label" for="barTaglineInput">바 슬로건 / 태그라인</label>
           <input type="text" id="barTaglineInput" class="form-input" placeholder="예: 무한리필 위스키바" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="barSeriesTitleInput">시리즈 타이틀 (커버 제목)</label>
+          <input type="text" id="barSeriesTitleInput" class="form-input" placeholder="예: 삼미미의 데일리 위스키" />
         </div>
         <div class="form-group">
           <label class="form-label" for="barHashtagInput">대표 해시태그</label>
@@ -140,6 +145,51 @@
           <label class="form-label" for="fldServe">바에서 즐기는 방법</label>
           <textarea id="fldServe" class="form-input form-textarea" rows="3"></textarea>
         </div>
+        <!-- 술 사진 설정 -->
+        <div class="form-group image-settings-group">
+          <label class="form-label">술 사진 설정</label>
+          
+          <!-- 이미지 모드 선택기 -->
+          <div class="image-mode-selector">
+            <button type="button" class="image-mode-btn active" data-mode="emoji">이모지</button>
+            <button type="button" class="image-mode-btn" data-mode="upload">업로드</button>
+            <button type="button" class="image-mode-btn" data-mode="ai">AI 생성</button>
+            <button type="button" class="image-mode-btn" data-mode="url">URL 입력</button>
+          </div>
+
+          <!-- 업로드 패널 -->
+          <div class="image-panel" id="panelUpload" style="display: none;">
+            <div class="file-drop-zone" id="fileDropZone">
+              <span class="file-drop-icon">📷</span>
+              <p class="file-drop-text">클릭하거나 사진을 드래그해 놓으세요</p>
+              <input type="file" id="fldImageFile" accept="image/*" style="display: none;" />
+            </div>
+          </div>
+
+          <!-- AI 생성 패널 -->
+          <div class="image-panel" id="panelAi" style="display: none;">
+            <button type="button" class="btn-ai-generate" id="btnAiGenerate">
+              <span class="ai-btn-text">DALL-E로 병 사진 생성</span>
+              <span class="ai-btn-loading" style="display: none;">
+                <span class="spinner spinner-gold"></span> 생성 중...
+              </span>
+            </button>
+            <p class="form-hint" style="margin-top: 8px;">* 설정한 OpenAI API Key가 필요하며, 약 $0.02의 비용이 발생합니다.</p>
+          </div>
+
+          <!-- URL 입력 패널 -->
+          <div class="image-panel" id="panelUrl" style="display: none;">
+            <input type="text" id="fldImageUrl" class="form-input" placeholder="https://example.com/whiskey.jpg" />
+            <p class="form-hint warning-hint" style="margin-top: 6px;">⚠️ 외부 이미지 URL은 브라우저 보안(CORS)으로 인해 카드 다운로드 시 이미지가 누락될 수 있습니다. 업로드 방식을 권장합니다.</p>
+          </div>
+
+          <!-- 이미지 미리보기 & 초기화 영역 -->
+          <div class="image-preview-area" id="imagePreviewArea" style="display: none;">
+            <img id="imagePreviewImg" src="" alt="Whiskey Preview" />
+            <button type="button" class="btn-clear-image" id="btnClearImage" title="이미지 삭제">✕ 삭제</button>
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label" for="fldEmoji">대표 이모지 (선택)</label>
           <input type="text" id="fldEmoji" class="form-input" placeholder="예: 🥃🌿🍎" maxlength="10" />

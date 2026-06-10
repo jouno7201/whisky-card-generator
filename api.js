@@ -88,6 +88,43 @@ const API = {
   },
 
   /**
+   * OpenAI DALL-E API로 위스키 병 이미지 생성
+   * @param {string} whiskeyName - 위스키 이름
+   * @param {string} apiKey - OpenAI API 키
+   * @returns {Promise<string>} Base64 이미지 데이터 (data:image/png;base64,...)
+   */
+  async generateWhiskeyImage(whiskeyName, apiKey) {
+    const prompt = `A professional studio product photograph of a bottle of ${whiskeyName} whiskey, luxury dark bar background, warm golden and amber backlighting, photorealistic, centered vertical bottle, high-end commercial style, clean composition, 8k resolution.`;
+
+    const response = await fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'dall-e-2',
+        prompt: prompt,
+        n: 1,
+        size: '512x512',
+        response_format: 'b64_json',
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: { message: response.statusText } }));
+      const msg = error?.error?.message || response.statusText;
+      throw new Error(`DALL-E 이미지 생성 오류: ${msg}`);
+    }
+
+    const data = await response.json();
+    const b64Data = data.data?.[0]?.b64_json;
+    if (!b64Data) throw new Error('이미지 데이터를 받지 못했습니다.');
+
+    return `data:image/png;base64,${b64Data}`;
+  },
+
+  /**
    * API 키 없이 사용할 수 있는 데모 데이터 (샘플)
    * @param {string} whiskeyName
    * @returns {Object}

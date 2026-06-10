@@ -90,6 +90,14 @@ body {
   filter: drop-shadow(0 0 8px rgba(212, 168, 73, 0.5));
 }
 
+.logo-img {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  filter: drop-shadow(0 0 4px rgba(212, 168, 73, 0.3));
+}
+
 .logo-title {
   font-family: 'Playfair Display', serif;
   font-size: 1.1rem;
@@ -393,6 +401,9 @@ body {
   border-radius: var(--radius-lg);
   padding: 24px;
   animation: slideDown 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .edit-section-header {
@@ -710,4 +721,161 @@ body {
   .panel-right {
     position: static;
   }
+}
+
+/* ============================================
+   이미지 업로드 및 생성 관련 UI 스타일
+   ============================================ */
+
+.image-settings-group {
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 16px 0;
+  margin: 8px 0;
+}
+
+.image-mode-selector {
+  display: flex;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  margin-bottom: 12px;
+}
+
+.image-mode-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 6px 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.image-mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.image-mode-btn.active {
+  background: var(--gold-400);
+  color: #0a0905;
+  font-weight: 700;
+}
+
+.image-panel {
+  animation: fadeIn 0.25s ease;
+  margin-bottom: 12px;
+}
+
+/* 드래그 앤 드롭 영역 */
+.file-drop-zone {
+  border: 2px dashed var(--border-medium);
+  background: rgba(212, 168, 73, 0.02);
+  border-radius: var(--radius-md);
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.file-drop-zone:hover, .file-drop-zone.dragover {
+  border-color: var(--gold-400);
+  background: rgba(212, 168, 73, 0.06);
+}
+
+.file-drop-icon {
+  font-size: 1.8rem;
+  display: block;
+  margin-bottom: 8px;
+  opacity: 0.75;
+}
+
+.file-drop-text {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* AI 생성 버튼 */
+.btn-ai-generate {
+  width: 100%;
+  background: linear-gradient(135deg, var(--gold-500) 0%, var(--gold-600) 100%);
+  color: var(--gold-100);
+  border: 1px solid var(--gold-400);
+  border-radius: var(--radius-sm);
+  padding: 11px 16px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  font-family: 'Noto Sans KR', sans-serif;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-ai-generate:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--gold-400) 0%, var(--gold-500) 100%);
+  color: #0a0905;
+  box-shadow: 0 4px 15px rgba(212, 168, 73, 0.2);
+}
+
+.btn-ai-generate:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spinner-gold {
+  border: 2px solid rgba(212, 168, 73, 0.2);
+  border-top-color: var(--gold-400);
+}
+
+.warning-hint {
+  color: #d88855 !important;
+}
+
+/* 이미지 미리보기 영역 */
+.image-preview-area {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  margin-top: 8px;
+  animation: slideDown 0.2s ease;
+}
+
+#imagePreviewImg {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+}
+
+.btn-clear-image {
+  background: transparent;
+  border: 1px solid rgba(220, 60, 60, 0.3);
+  color: #f08080;
+  font-size: 0.72rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: 'Noto Sans KR', sans-serif;
+  margin-left: auto;
+}
+
+.btn-clear-image:hover {
+  background: rgba(220, 60, 60, 0.1);
+  border-color: rgba(220, 60, 60, 0.6);
+  color: #ff9999;
 }
